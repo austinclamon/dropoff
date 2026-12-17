@@ -1,0 +1,16 @@
+{{define "blocked-text"}}{{.Heading}}
+
+{{.Intro}}
+
+{{range .Rows}}- {{.Name}}{{if .Size}}: detected by {{.Size}}{{end}}
+{{end}}
+Delete files: {{.DeleteURL}}
+Unblock: {{.KeepURL}}
+
+Each link opens a page where you confirm. Unblock only if you're sure the match is a mistake.
+
+{{range .Details}}{{.Label}}: {{.Value}}
+{{end}}
+--
+{{.Footer}}
+{{end}}

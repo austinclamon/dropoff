@@ -1,0 +1,40 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · {{.Brand}}</title>
+{{- if .NoIndex}}
+<meta name="robots" content="noindex, nofollow">
+{{- end}}
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0D11">
+<link rel="icon" href="{{if .FaviconURL}}{{.FaviconURL}}{{else}}/favicon.svg{{end}}">
+<link rel="stylesheet" href="/static/app.css?v={{.V}}">
+<link rel="stylesheet" href="/static/theme.css?v={{.V}}">
+{{- if .MatomoURL}}
+<script src="/static/matomo.js?v={{.V}}" data-url="{{.MatomoURL}}" data-site="{{.MatomoSite}}" data-path="{{.MatomoPath}}"></script>
+{{- end}}
+</head>
+<body class="page-{{.Page}}">
+<div class="page">
+  <header class="site-header">
+    <a href="/" class="brand">
+      {{- if .LogoURL}}<img src="{{.LogoURL}}" alt="{{.Brand}}" class="logo">
+      {{- else}}<span class="mark">{{template "i-mark"}}</span><span class="brand-name">{{.Brand}}</span>{{end -}}
+    </a>
+  </header>
+  <main class="main">
+{{block "main" .}}{{end}}
+  </main>
+  <footer class="site-footer">
+    {{- if .FooterURL}}<a href="{{.FooterURL}}" rel="noopener">{{or .FooterText .FooterLink}}</a><span class="sep" aria-hidden="true">·</span>
+    {{- else if .FooterText}}<span>{{.FooterText}}</span><span class="sep" aria-hidden="true">·</span>{{end -}}
+    <a class="credit" href="https://github.com/austinclamon/dropoff" rel="noopener">Powered by Dropoff</a>
+  </footer>
+</div>
+{{block "scripts" .}}{{end}}
+</body>
+</html>
+{{end}}

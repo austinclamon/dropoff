@@ -1,0 +1,13 @@
+{{define "main"}}
+<section class="message">
+  {{- if eq .D.Icon "check"}}
+  <div class="message-icon message-icon-ok">{{template "i-check-lg"}}</div>
+  {{- else if eq .D.Icon "pause"}}
+  <div class="message-icon message-icon-warn">{{template "i-pause"}}</div>
+  {{- else}}
+  <div class="message-icon">{{template "i-hourglass"}}</div>
+  {{- end}}
+  <h1>{{.D.Heading}}</h1>
+  <p class="lead">{{.D.Text}}</p>
+</section>
+{{end}}

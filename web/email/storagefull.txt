@@ -1,0 +1,14 @@
+{{define "storagefull-text"}}{{.Heading}}
+
+{{.Intro}}
+{{if .Usage}}
+{{.Usage}} ({{.Percent}})
+{{end}}{{.LimitNote}}
+
+{{range .Details}}{{.Label}}: {{.Value}}
+{{end}}
+Space frees up on its own as shares expire. To free space now, delete share folders in {{.DataDir}} on the server, or raise MAX_TOTAL_SIZE.
+
+--
+{{.Footer}}
+{{end}}

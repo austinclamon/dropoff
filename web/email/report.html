@@ -1,0 +1,29 @@
+{{define "report-html"}}{{template "start" .}}
+{{- if .Reason}}
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;"><tr>
+    <td style="padding:12px 16px;border-left:3px solid #F87171;background:#1B1F27;border-radius:0 12px 12px 0;font-size:14px;line-height:1.5;color:#F3F4F6;word-break:break-word;" bgcolor="#1B1F27"><span style="display:block;margin-bottom:4px;font-size:12px;color:#8A919C;">Reason</span>{{.Reason}}</td>
+  </tr></table>
+{{- end}}
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;font-size:14px;border-collapse:collapse;">
+  {{- range .Rows}}
+    <tr>
+      <td style="padding:10px 0;border-top:1px solid #262B35;border-bottom:1px solid #262B35;color:#F3F4F6;word-break:break-all;">{{.Name}}{{if .Extra}} <span style="color:#8A919C;">{{.Extra}}</span>{{end}}</td>
+      <td align="right" style="padding:10px 0 10px 12px;border-top:1px solid #262B35;border-bottom:1px solid #262B35;color:#8A919C;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;white-space:nowrap;">{{.Size}}</td>
+    </tr>
+  {{- end}}
+  </table>
+
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;"><tr>
+    <td style="border-radius:12px;background:#DC2626;" bgcolor="#DC2626">
+      <a href="{{.DeleteURL}}" style="display:inline-block;padding:14px 22px;font-size:15px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:12px;">Delete files</a>
+    </td>
+    {{- if .KeepURL}}
+    <td style="padding-left:10px;">
+      <a href="{{.KeepURL}}" style="display:inline-block;padding:13px 21px;font-size:15px;font-weight:600;color:#F3F4F6;text-decoration:none;border:1px solid #343A46;border-radius:12px;">Keep available</a>
+    </td>
+    {{- end}}
+  </tr></table>
+  <p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:#A1A8B3;">Each button opens a page where you confirm. The files are in the server folder below if you want to look first.</p>
+{{template "details" .}}
+{{template "end" .}}{{end}}

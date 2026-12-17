@@ -1,0 +1,21 @@
+{{define "storagefull-html"}}{{template "start" .}}
+  {{- if .Usage}}
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;font-size:14px;">
+    <tr>
+      <td style="font-weight:500;color:#F3F4F6;">{{.Usage}}</td>
+      <td align="right" style="color:#FBBF24;font-weight:600;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;">{{.Percent}}</td>
+    </tr>
+    <tr><td colspan="2" style="padding-top:8px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#262B35;border-radius:4px;" bgcolor="#262B35"><tr>
+        <td width="{{.Bar}}%" height="8" style="height:8px;line-height:8px;font-size:0;background:#F59E0B;border-radius:4px;" bgcolor="#F59E0B">&nbsp;</td>
+        <td height="8" style="height:8px;line-height:8px;font-size:0;">&nbsp;</td>
+      </tr></table>
+    </td></tr>
+    <tr><td colspan="2" style="padding-top:8px;font-size:12px;color:#8A919C;">{{.LimitNote}}</td></tr>
+  </table>
+  {{- else}}
+  <p style="margin:22px 0 0;font-size:12px;color:#8A919C;">{{.LimitNote}}</p>
+  {{- end}}
+{{template "details" .}}
+  <p style="margin:22px 0 0;font-size:14px;line-height:1.5;color:#D1D5DB;">Space frees up on its own as shares expire. To free space now, delete share folders in <span style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;">{{.DataDir}}</span> on the server, or raise MAX_TOTAL_SIZE.</p>
+{{template "end" .}}{{end}}

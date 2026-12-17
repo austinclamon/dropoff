@@ -1,0 +1,53 @@
+services:
+  dropoff:
+    image: ghcr.io/austinclamon/dropoff:latest
+    user: "1000:1000"   # Owner of the files on disk. Match your server user.
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+    environment:
+      # Basics (only BASE_URL is required)
+      BASE_URL: "https://files.example.com"
+      TZ: "UTC"
+
+      # Branding
+      BRAND_NAME: "Dropoff"
+      BRAND_COLOR: "#2563EB"
+      # LOGO_URL: "https://example.com/logo-light.svg"
+      # FAVICON_URL: "https://example.com/favicon.png"
+      # FOOTER_TEXT: "Example Inc."
+      # FOOTER_URL: "https://example.com"
+
+      # Uploads
+      MAX_UPLOAD_SIZE: "10GB"
+      MAX_FILES_PER_UPLOAD: "1000"     # 0 = no limit
+      PARALLEL_UPLOADS: "4"            # files or packs a browser sends at once, 1 to 16
+      MAX_TOTAL_SIZE: "100GB"          # 0 = no limit
+      EXPIRY_OPTIONS: "1h,1d,7d,30d"
+      DEFAULT_EXPIRY: "7d"
+      DOWNLOAD_LIMIT_OPTIONS: "1,5,10"     # add 0 for Unlimited
+      DEFAULT_DOWNLOAD_LIMIT: "10"
+
+      # Access
+      # UPLOAD_PASSWORD: ""
+      # TURNSTILE_SITE_KEY: ""
+      # TURNSTILE_SECRET_KEY: ""
+      TRUSTED_PROXY: "false"           # true behind Cloudflare or a reverse proxy
+      PUBLIC_LINKS: "true"             # false: uploaders get no link; your team gets it by email
+      MALWARE_CHECK: "true"            # look up files in Team Cymru's free malware registry
+
+      # Email (on when SMTP_HOST, SMTP_FROM, and NOTIFY_EMAILS are set)
+      # SMTP_HOST: "smtp.example.com"
+      # SMTP_PORT: "587"
+      # SMTP_TLS: "starttls"           # starttls, tls, or none
+      # SMTP_USERNAME: ""
+      # SMTP_PASSWORD: ""
+      # SMTP_FROM: "Dropoff <no-reply@example.com>"
+      # NOTIFY_EMAILS: "you@example.com,team@example.com"
+
+      # Analytics and search engines
+      # MATOMO_URL: "https://analytics.example.com"
+      # MATOMO_SITE_ID: "1"
+      ALLOW_INDEXING: "false"

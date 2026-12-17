@@ -1,0 +1,15 @@
+{{define "upload-text"}}{{.Heading}}
+
+{{.Intro}}
+
+{{range .Rows}}- {{.Name}}{{if .Extra}} {{.Extra}}{{end}}, {{.Size}}
+{{end}}
+Open download page: {{.URL}}
+
+{{range .Details}}{{.Label}}: {{.Value}}
+{{end}}{{if .DeleteURL}}
+Not expected, or looks like abuse? Delete these files: {{.DeleteURL}}
+{{end}}
+--
+{{.Footer}}
+{{end}}

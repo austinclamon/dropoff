@@ -1,0 +1,20 @@
+{{define "report-text"}}{{.Heading}}
+
+{{.Intro}}
+{{if .Reason}}
+Reason: {{.Reason}}
+{{end}}
+{{range .Rows}}- {{.Name}}{{if .Extra}} {{.Extra}}{{end}}, {{.Size}}
+{{end}}
+Delete files: {{.DeleteURL}}
+{{- if .KeepURL}}
+Keep available: {{.KeepURL}}
+{{- end}}
+
+Each link opens a page where you confirm. The files are in the server folder below if you want to look first.
+
+{{range .Details}}{{.Label}}: {{.Value}}
+{{end}}
+--
+{{.Footer}}
+{{end}}

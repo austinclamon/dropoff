@@ -1,0 +1,163 @@
+{{define "main"}}
+<div id="app" class="app" data-max-size="{{.D.MaxSize}}" data-max-label="{{.D.MaxLabel}}" data-max-files="{{.D.MaxFiles}}" data-parallel="{{.D.Parallel}}">
+
+  <section id="view-form" class="view">
+    <div class="intro">
+      <h1>Share files</h1>
+      {{- if .D.Public}}
+      <p class="lead">Upload large files and folders and get a link to share. Links expire automatically.</p>
+      {{- else}}
+      <p class="lead">Upload large files and folders to send them to {{if .Owner}}{{.Owner}}{{else}}us{{end}}. Files are removed automatically.</p>
+      {{- end}}
+    </div>
+    <form id="upload-form" class="card card-form" novalidate autocomplete="off">
+      <div id="drop" class="drop">
+        <div class="drop-icon drop-idle">{{template "i-upload"}}</div>
+        <div class="drop-text drop-idle">
+          <div class="drop-title"><span class="for-mouse">Drop files or folders here</span><span class="for-touch">Choose what to share</span></div>
+          <div class="muted small">{{.D.LimitText}}</div>
+        </div>
+        <div class="drop-icon drop-busy">{{template "i-spinner-lg"}}</div>
+        <div class="drop-text drop-busy" role="status" aria-live="polite">
+          <div class="drop-title">Reading files…</div>
+          <div class="muted small" id="reading-count"></div>
+        </div>
+        <div class="drop-buttons">
+          <button type="button" class="btn btn-secondary" id="choose-files">{{template "i-file"}} Choose files</button>
+          <button type="button" class="btn btn-secondary" id="choose-folder">{{template "i-folder"}} Choose folder</button>
+          <input id="file-input" type="file" multiple class="visually-hidden" tabindex="-1" aria-hidden="true">
+          <input id="folder-input" type="file" multiple webkitdirectory class="visually-hidden" tabindex="-1" aria-hidden="true">
+        </div>
+      </div>
+
+      <div id="list-wrap" class="list-wrap" hidden>
+        <div class="list-head"><span id="list-count"></span><span id="list-size" class="mono"></span></div>
+        <ul id="list" class="rows"></ul>
+      </div>
+
+      <div class="{{if .D.Public}}grid-2{{else}}grid-1{{end}}">
+        <div class="field">
+          <label for="expiry">{{if .D.Public}}Link expires after{{else}}Files are removed after{{end}}</label>
+          <select id="expiry">
+            {{- range .D.Expiry}}
+            <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+            {{- end}}
+          </select>
+        </div>
+        {{- if .D.Public}}
+        <div class="field">
+          <label for="limit">Download limit</label>
+          <select id="limit">
+            {{- range .D.Limits}}
+            <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+            {{- end}}
+          </select>
+        </div>
+        {{- else}}
+        <input type="hidden" id="limit" value="{{.D.DefaultLimit}}">
+        {{- end}}
+      </div>
+
+      {{- if .D.Password}}
+      <div class="field" id="password-field">
+        <label for="password">Upload password</label>
+        <input id="password" type="password" autocomplete="off" spellcheck="false" placeholder="Enter the upload password" aria-describedby="password-help"
+          data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+        <span class="help" id="password-help">Don't have it? {{if .Owner}}Contact {{.Owner}}.{{else}}Ask the person who sent you here.{{end}}</span>
+        <span class="help help-ok" id="password-ok" hidden>{{template "i-check"}} Password added from your link</span>
+        <span class="help help-error" id="password-error" role="alert" hidden></span>
+      </div>
+      {{- end}}
+
+      {{- if .Turnstile}}
+      <div class="cf-turnstile" data-sitekey="{{.Turnstile}}" data-theme="dark"></div>
+      {{- end}}
+
+      <p id="form-error" class="error" role="alert" hidden></p>
+
+      <button id="submit" type="submit" class="btn btn-primary btn-lg" disabled>
+        <span id="submit-label">Upload files</span>{{template "i-arrow"}}
+      </button>
+    </form>
+  </section>
+
+  <section id="view-progress" class="view" hidden>
+    <div class="intro">
+      <h1 id="progress-heading">Uploading files</h1>
+      <p class="lead">Please keep this page open. If your connection drops, the upload will resume automatically.</p>
+    </div>
+    <div class="card card-form">
+      <div class="progress-block">
+        <div class="progress-top">
+          <span id="pct" class="pct mono">0%</span>
+          <span id="status" class="muted" aria-live="polite"></span>
+        </div>
+        <div class="bar" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><div class="bar-fill" id="bar-fill"></div></div>
+      </div>
+      <ul id="progress-list" class="rows"></ul>
+      <p id="progress-error" class="error" role="alert" hidden></p>
+      <button id="cancel" type="button" class="btn btn-secondary btn-lg">Cancel upload</button>
+      <div id="opening" class="opening" role="status" hidden>{{template "i-spinner"}} {{if .D.Public}}Opening your link…{{else}}Finishing up…{{end}}</div>
+    </div>
+  </section>
+
+  <section id="view-done" class="view" hidden>
+    <div class="intro intro-center">
+      <div class="done-icon">{{template "i-check-lg"}}</div>
+      {{- if .D.Public}}
+      <h1>Your link is ready</h1>
+      <p class="lead">Anyone with this link can download the files until it expires.</p>
+      {{- else}}
+      <h1>Files sent</h1>
+      {{- if .D.Notify}}
+      <p class="lead">{{if .Owner}}{{.Owner}} has{{else}}We've{{end}} been notified and can download them now.</p>
+      {{- else}}
+      <p class="lead">Your files were uploaded{{if .Owner}} to {{.Owner}}{{end}}.</p>
+      {{- end}}
+      {{- end}}
+    </div>
+    <div class="card card-done">
+      {{- if .D.Public}}
+      <div class="field">
+        <label for="share-link">Download link</label>
+        <div class="link-row">
+          <input id="share-link" type="text" readonly class="mono link-input">
+          <button id="copy" type="button" class="btn btn-primary btn-copy">{{template "i-copy"}}<span id="copy-label">Copy</span></button>
+        </div>
+      </div>
+      {{- end}}
+      <div class="done-info">
+        <dl class="details">
+          <dt>Files</dt><dd id="done-files"></dd>
+          <dt>{{if .D.Public}}Expires{{else}}Removed{{end}}</dt><dd id="done-expires"></dd>
+          {{- if .D.Public}}
+          <dt>Download limit</dt><dd id="done-limit"></dd>
+          {{- if .D.Notify}}
+          <dt>Notification</dt><dd class="with-icon"><span class="ok-text">{{template "i-check"}}</span>{{if .Owner}}{{.Owner}} has been notified{{else}}We've been notified{{end}}</dd>
+          {{- end}}
+          {{- end}}
+        </dl>
+        {{- if .D.Public}}
+        <figure class="qr">
+          <img id="qr" alt="QR code for the download link" width="132" height="132">
+          <figcaption>Scan to open on a phone</figcaption>
+        </figure>
+        {{- end}}
+      </div>
+      <div class="done-actions">
+        <button type="button" id="send-more" class="btn btn-secondary">Send more files</button>
+        {{- if .D.Public}}
+        <a id="open-share" href="#" class="btn btn-link" target="_blank" rel="noopener">Open download page{{template "i-external"}}</a>
+        {{- end}}
+      </div>
+    </div>
+  </section>
+</div>
+{{end}}
+
+{{define "scripts"}}
+{{- if .Turnstile}}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{{- end}}
+<script src="/static/upload.js?v={{.V}}"></script>
+{{end}}

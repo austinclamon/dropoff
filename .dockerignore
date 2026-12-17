@@ -1,0 +1,8 @@
+.git
+.github
+data
+docs
+dropoff
+dropoff.exe
+*.md
+docker-compose.yml

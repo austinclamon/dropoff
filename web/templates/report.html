@@ -1,0 +1,31 @@
+{{define "main"}}
+<section class="message message-report">
+  <div class="message-icon message-icon-danger">{{template "i-flag"}}</div>
+  <h1>Report this link</h1>
+  <p class="lead">Tell {{with .D.Owner}}{{.}}{{else}}us{{end}} if these files look like malware, phishing, or something that shouldn't be shared. Downloads pause right away while {{if .D.Owner}}they take{{else}}we take{{end}} a look.</p>
+  <form method="post" action="{{.D.Action}}" class="report-form" autocomplete="off">
+    <div class="field">
+      <label for="reason">What's wrong?</label>
+      <select id="reason" name="reason" required>
+        <option value=""{{if not .D.Reason}} selected{{end}} disabled>Choose a reason</option>
+        {{- range .D.Reasons}}
+        <option value="{{.Value}}"{{if eq .Value $.D.Reason}} selected{{end}}>{{.Label}}</option>
+        {{- end}}
+      </select>
+    </div>
+    {{- if .Turnstile}}
+    <div class="cf-turnstile" data-sitekey="{{.Turnstile}}" data-theme="dark"></div>
+    {{- end}}
+    {{- with .D.Error}}
+    <p class="error" role="alert">{{.}}</p>
+    {{- end}}
+    <button type="submit" class="btn btn-danger">Report</button>
+  </form>
+</section>
+{{end}}
+
+{{define "scripts"}}
+{{- if .Turnstile}}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{{- end}}
+{{end}}

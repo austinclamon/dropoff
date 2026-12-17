@@ -1,0 +1,11 @@
+{{define "main"}}
+<section class="message">
+  <div class="message-icon{{if .D.Danger}} message-icon-danger{{else}} message-icon-ok{{end}}">{{if eq .D.Icon "trash"}}{{template "i-trash"}}{{else}}{{template "i-check-lg"}}{{end}}</div>
+  <h1>{{.D.Heading}}</h1>
+  <p class="lead">{{.D.Text}}</p>
+  <form method="post" action="{{.D.Action}}" class="message-actions">
+    <input type="hidden" name="key" value="{{.D.Key}}">
+    <button type="submit" class="btn {{if .D.Danger}}btn-danger{{else}}btn-primary btn-confirm{{end}}">{{.D.Button}}</button>
+  </form>
+</section>
+{{end}}

@@ -1,0 +1,74 @@
+{{define "main"}}
+<div class="view view-wide">
+  <div class="intro intro-center">
+    <h1>Files shared with you</h1>
+    <div class="chips">
+      <span class="chip mono">{{.D.Summary}}</span>
+      <span class="chip">{{template "i-clock"}} Expires in {{.D.ExpiresIn}}</span>
+      {{- with .D.Left}}
+      <span class="chip">{{.}}</span>
+      {{- end}}
+    </div>
+  </div>
+
+  <div class="card card-download">
+    <div class="download-head">
+      <span class="muted">{{.D.Items}}</span>
+      <a href="{{.D.AllURL}}" class="btn btn-primary btn-all" data-track="/all.zip">{{template "i-download"}} Download all (.zip)</a>
+    </div>
+
+    <ul class="rows" id="rows" data-list="{{.D.ListURL}}">
+      {{- range .D.Rows}}
+      {{- if or .IsDir .IsGroup}}
+      <li class="row row-folder"{{if .Hidden}} hidden data-more{{end}}>
+        <div class="row-main">
+          <button type="button" class="folder-toggle" aria-expanded="false">
+            <span class="badge badge-folder">{{if .IsDir}}{{template "i-folder-lg"}}{{else}}{{template "i-files-lg"}}{{end}}</span>
+            <span class="row-text">
+              <span class="row-name">{{.Name}} {{template "i-chevron"}}</span>
+              <span class="row-detail mono">{{.Count}}</span>
+            </span>
+          </button>
+          {{- if .IsDir}}
+          <a href="{{.ZipURL}}" class="btn btn-secondary btn-folder" data-track="/zip" aria-label="Download {{.Name}} folder as zip">{{template "i-download"}}<span class="btn-folder-text">Download folder (.zip)</span></a>
+          {{- end}}
+        </div>
+        <ul class="folder-files" hidden>
+          {{- range .Files}}
+          <li>
+            <span class="sub-name">{{.Name}}</span>
+            <span class="sub-size mono">{{.Size}}</span>
+            <a href="{{.URL}}" class="icon-btn icon-btn-quiet" data-track="/f" aria-label="Download {{.Name}}">{{template "i-download"}}</a>
+          </li>
+          {{- end}}
+          {{- if .More}}
+          <li class="more-row"><button type="button" class="link-button load-more" data-folder="{{.Folder}}" data-from="{{.MoreFrom}}">{{.MoreMsg}}</button></li>
+          {{- end}}
+        </ul>
+      </li>
+      {{- else}}
+      <li class="row"{{if .Hidden}} hidden data-more{{end}}>
+        <div class="row-main">
+          <span class="badge badge-{{.Kind}}">{{.Badge}}</span>
+          <span class="row-text">
+            <span class="row-name">{{.Name}}</span>
+            <span class="row-detail mono">{{.Size}}</span>
+          </span>
+          <a href="{{.URL}}" class="icon-btn" data-track="/f" aria-label="Download {{.Name}}">{{template "i-download"}}</a>
+        </div>
+      </li>
+      {{- end}}
+      {{- end}}
+      {{- if .D.Hidden}}
+      <li class="more-row"><button type="button" class="link-button show-more">{{.D.HiddenMsg}}</button></li>
+      {{- end}}
+    </ul>
+  </div>
+  <p class="phone-note">Files download directly to your device. Large downloads resume automatically if the connection drops.</p>
+  {{- with .D.ReportURL}}
+  <p class="report-link"><a href="{{.}}">Report this link</a></p>
+  {{- end}}
+</div>
+{{end}}
+
+{{define "scripts"}}<script src="/static/download.js?v={{.V}}"></script>{{end}}
