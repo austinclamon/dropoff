@@ -106,7 +106,7 @@ Settings go in the `environment` section of your compose file. Only `BASE_URL` i
 |---|---|---|
 | `UPLOAD_PASSWORD` | | Require a password to upload. See [Password links](#password-links). |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | | Cloudflare Turnstile keys, to keep bots out. Set both to turn it on. |
-| `TRUSTED_PROXY` | `false` | Set to `true` if Dropoff is behind Cloudflare or a reverse proxy, so it sees visitors' real IP addresses. Otherwise leave it `false`. |
+| `TRUSTED_PROXY` | `false` | Set to `true` if Dropoff is behind Cloudflare or a reverse proxy, so it sees visitors' real IP addresses. Otherwise leave it `false`. On Cloudflare, also turn on **Add visitor location headers** (your domain > **Rules** > **Settings** > **Managed Transforms**) to show uploaders' city and country in emails. |
 | `PUBLIC_LINKS` | `true` | Set to `false` so uploaders don't get a link. See [Stopping abuse](#stopping-abuse). |
 | `MALWARE_CHECK` | `false` | Set to `true` to check uploads for known malware. Team Cymru's list is free for non-commercial use, so businesses should check [their terms](https://team-cymru.com/mhr) first. See [Stopping abuse](#stopping-abuse). |
 
@@ -160,7 +160,7 @@ Hidden files (names starting with a dot, like `.env` or `.git`) are kept, listed
 - To remove a link early, just delete its folder.
 - If storage reaches `MAX_TOTAL_SIZE`, new uploads are turned away until older ones expire, and you get an email (at most every 6 hours).
 
-**Using Cloudflare?** Turn on **Add visitor location headers** to see where uploaders are (city and country) in emails. Cloudflare's upload size limit doesn't matter, because Dropoff sends large files in small pieces.
+**Using Cloudflare?** Turn on **Add visitor location headers** under **Rules** > **Settings** > **Managed Transforms** to see where uploaders are (city and country) in emails. It needs `TRUSTED_PROXY=true`. Cloudflare's upload size limit doesn't matter, because Dropoff sends large files in small pieces.
 
 ## Thanks
 
