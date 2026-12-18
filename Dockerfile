@@ -20,4 +20,5 @@ COPY --from=build --chown=65532:65532 /data-empty /data
 ENV DATA_DIR=/data PORT=8080
 EXPOSE 8080
 VOLUME ["/data"]
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 CMD ["/dropoff", "healthcheck"]
 ENTRYPOINT ["/dropoff"]

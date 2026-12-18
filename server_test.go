@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -533,5 +534,24 @@ func TestCancelUpload(t *testing.T) {
 	a.do("DELETE", "/api/uploads/"+id, nil).Body.Close()
 	if _, err := os.Stat(filepath.Join(a.srv.store.dir, incomingDir, id)); !os.IsNotExist(err) {
 		t.Error("incoming folder should be removed")
+	}
+}
+
+func TestHealthcheckCommand(t *testing.T) {
+	a := newTestApp(t, nil)
+	ts := httptest.NewServer(a.srv.Handler())
+	defer ts.Close()
+	_, port, _ := net.SplitHostPort(strings.TrimPrefix(ts.URL, "http://"))
+	if err := healthcheck(port); err != nil {
+		t.Errorf("healthy server: %v", err)
+	}
+	for _, bad := range []string{"0", "70000", "abc", "-1"} {
+		if healthcheck(bad) == nil {
+			t.Errorf("PORT %q should fail", bad)
+		}
+	}
+	ts.Close()
+	if healthcheck(port) == nil {
+		t.Error("stopped server should fail")
 	}
 }

@@ -202,7 +202,7 @@ Two wordings, depending on `BRAND_NAME`. When it is changed from the default, co
 
 ## Build and deploy
 
-- Go 1.27.5 or newer. Dropoff builds into one static program in a small distroless image that runs as a non-root user. Set `user:` in compose so files belong to your server user.
+- Go 1.27.5 or newer. Dropoff builds into one static program in a small distroless image that runs as a non-root user. The image has a built-in health check: `dropoff healthcheck` asks the server's `/healthz` page, since the image has no shell or curl. Set `user:` in compose so files belong to your server user.
 - Run it locally with `BASE_URL=http://localhost:8080 DATA_DIR=./data go run .`.
 - GitHub Actions run `go vet`, the tests (with the race detector), and a vulnerability check, then publish the image. This happens on every push to `main`, and weekly so Go and base image fixes arrive even without code changes. A version tag (`v2026.12.0`) also publishes the image as `2026.12.0`; only `latest` gets the weekly rebuilds. Versions are year, month (no leading zero), and the release that month, starting at 0.
 - Dependabot suggests updates for Go modules, base images, and Actions.

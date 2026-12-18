@@ -16,6 +16,13 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
+		if err := healthcheck(os.Getenv("PORT")); err != nil {
+			fmt.Fprintln(os.Stderr, "unhealthy:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, nil)))
 
 	cfg, err := LoadConfig(os.Getenv)
@@ -79,6 +86,27 @@ func main() {
 		os.Exit(1)
 	}
 	slog.Info("Dropoff stopped")
+}
+
+// healthcheck asks the running server's /healthz page whether it's up. It's
+// for container health checks, since the image has no shell or curl.
+func healthcheck(port string) error {
+	if port == "" {
+		port = "8080"
+	}
+	if n, err := strconv.Atoi(port); err != nil || n < 1 || n > 65535 {
+		return errors.New("PORT is not a valid port")
+	}
+	client := &http.Client{Timeout: 5 * time.Second}
+	res, err := client.Get("http://127.0.0.1:" + port + "/healthz")
+	if err != nil {
+		return err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return fmt.Errorf("/healthz answered %d", res.StatusCode)
+	}
+	return nil
 }
 
 func unwrapAll(err error) []error {
