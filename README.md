@@ -2,6 +2,10 @@
   <img src="docs/images/header.png" alt="Dropoff: simple file sharing you host yourself" width="100%">
 </p>
 
+<p align="center">
+  <a href="#on-truenas"><img src="docs/images/truenas-badge.png" alt="Available on TrueNAS" height="44"></a>
+</p>
+
 # Dropoff: self-hosted file sharing
 
 Dropoff is simple file sharing you host yourself, a lightweight alternative to WeTransfer and Firefox Send. Upload large files or whole folders, get a link to share, and Dropoff deletes them after a set time or number of downloads. It runs as one small Docker image, with no database.
