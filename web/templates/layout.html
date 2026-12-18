@@ -31,7 +31,7 @@
   <footer class="site-footer">
     {{- if .FooterURL}}<a href="{{.FooterURL}}" rel="noopener">{{or .FooterText .FooterLink}}</a><span class="sep" aria-hidden="true">·</span>
     {{- else if .FooterText}}<span>{{.FooterText}}</span><span class="sep" aria-hidden="true">·</span>{{end -}}
-    <a class="credit" href="https://github.com/austinclamon/dropoff" rel="noopener">Powered by Dropoff</a>
+    <a class="credit" href="https://github.com/austinclamon/dropoff" target="_blank" rel="noopener noreferrer">Powered by Dropoff</a>
   </footer>
 </div>
 {{block "scripts" .}}{{end}}

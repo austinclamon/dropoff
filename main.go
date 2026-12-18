@@ -15,6 +15,10 @@ import (
 	"time"
 )
 
+// version is set at build time: the release number, like 2026.12.1, or
+// main-<commit> for builds between releases.
+var version = "dev"
+
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
 		if err := healthcheck(os.Getenv("PORT")); err != nil {
@@ -77,7 +81,7 @@ func main() {
 		httpServer.Shutdown(shutdown)
 	}()
 
-	slog.Info("Dropoff started", "port", cfg.Port, "base_url", cfg.BaseURL, "data_dir", cfg.DataDir,
+	slog.Info("Dropoff started", "version", version, "port", cfg.Port, "base_url", cfg.BaseURL, "data_dir", cfg.DataDir,
 		"email", cfg.EmailEnabled(), "password", cfg.UploadPassword != "", "turnstile", cfg.TurnstileEnabled(),
 		"matomo", cfg.MatomoEnabled(), "trusted_proxy", cfg.TrustedProxy,
 		"public_links", cfg.PublicLinks, "malware_check", cfg.MalwareCheck)

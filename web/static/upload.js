@@ -154,11 +154,11 @@
   }
 
   function groups() {
-    return groupBy(entries, function (e) { return e.file.size; });
+    return groupBy(entries, function (e) { return e.size; });
   }
 
   function totalSize() {
-    return entries.reduce(function (t, e) { return t + e.file.size; }, 0);
+    return entries.reduce(function (t, e) { return t + e.size; }, 0);
   }
 
   function badgeFor(g, small) {
@@ -233,11 +233,27 @@
     return JUNK.indexOf(name) >= 0;
   }
 
+  // add reads each file's size in batches, showing a count between them: on a
+  // network drive the first look at a file's size can take a millisecond.
   function add(newEntries) {
-    newEntries.forEach(function (e) {
-      if (!isJunk(e.path)) entries.push(e);
-    });
-    render();
+    var i = 0;
+    submit.disabled = true;
+    (function batch() {
+      var end = Math.min(i + 500, newEntries.length);
+      for (; i < end; i++) {
+        var e = newEntries[i];
+        if (isJunk(e.path)) continue;
+        e.size = e.file.size;
+        entries.push(e);
+      }
+      if (i < newEntries.length) {
+        setReading(true, i);
+        setTimeout(batch, 0);
+        return;
+      }
+      setReading(false);
+      render();
+    })();
   }
 
   // ---------- Choosing files ----------
@@ -317,8 +333,7 @@
       found = 0;
       setReading(true, 0);
       Promise.all(roots.map(function (r) { return walk(r, ""); })).then(function (lists) {
-        setReading(false);
-        add([].concat.apply([], lists));
+        add([].concat.apply([], lists)); // add clears "Reading files…" when it's done
       });
     } else {
       add(Array.prototype.map.call(ev.dataTransfer.files, function (f) { return { file: f, path: f.name }; }));
@@ -445,7 +460,7 @@
       turnstile: turnstileToken(),
       expiry: $("expiry").value,
       downloadLimit: Number($("limit").value),
-      files: entries.map(function (e) { return { path: e.path, size: e.file.size }; }),
+      files: entries.map(function (e) { return { path: e.path, size: e.size }; }),
     };
     fetch("/api/uploads", {
       method: "POST",
@@ -529,13 +544,35 @@
     return new Promise(function (r) { setTimeout(r, ms); });
   }
 
+  // Recent speeds, in bytes per millisecond per stream, kept as running totals
+  // that slowly forget old samples. Compressing only pays when the time it
+  // saves sending is more than the time it takes.
+  var speed = { sendBytes: 0, sendMs: 0, gzipBytes: 0, gzipMs: 0 };
+
+  function note(kind, bytes, ms) {
+    speed[kind + "Bytes"] = speed[kind + "Bytes"] * 0.8 + bytes;
+    speed[kind + "Ms"] = speed[kind + "Ms"] * 0.8 + Math.max(ms, 1);
+  }
+
+  function rate(kind) {
+    return speed[kind + "Ms"] ? speed[kind + "Bytes"] / speed[kind + "Ms"] : 0;
+  }
+
   function compress(blob) {
-    return new Response(blob.stream().pipeThrough(new CompressionStream("gzip"))).blob();
+    var t = performance.now();
+    return new Response(blob.stream().pipeThrough(new CompressionStream("gzip"))).blob().then(function (b) {
+      note("gzip", blob.size, performance.now() - t);
+      return b;
+    });
   }
 
   // worthGzip compresses a sample of the blob and says whether it shrank
   // enough to be worth compressing the whole blob. Small blobs are just tried.
+  // Once speeds are known, it also weighs the time saved sending against the
+  // time spent compressing, so a fast connection skips compression.
   function worthGzip(blob) {
+    var send = rate("send"), gz = rate("gzip");
+    if (send && gz && gz <= send) return Promise.resolve(false); // can't pay off, even if it shrank to nothing
     if (blob.size <= SAMPLE_SLICES * SAMPLE_SIZE) return Promise.resolve(true);
     var step = (blob.size - SAMPLE_SIZE) / (SAMPLE_SLICES - 1);
     var parts = [];
@@ -544,7 +581,11 @@
       parts.push(blob.slice(at, at + SAMPLE_SIZE));
     }
     var sample = new Blob(parts);
-    return compress(sample).then(function (b) { return b.size < sample.size * SAMPLE_MAX; });
+    return compress(sample).then(function (b) {
+      var shrink = 1 - b.size / sample.size;
+      if (shrink <= 1 - SAMPLE_MAX) return false;
+      return !(send && gz) || shrink * gz > send;
+    });
   }
 
   // gzip compresses a blob in the browser if a sample shows it's worth it,
@@ -721,6 +762,8 @@
         var i = job.xhrs.indexOf(xhr);
         if (i >= 0) job.xhrs.splice(i, 1);
       };
+      var started = performance.now();
+      var sentBytes = (body && body.size) || 0;
       xhr.open(method, url);
       Object.keys(headers).forEach(function (k) { xhr.setRequestHeader(k, headers[k]); });
       xhr.upload.onprogress = function (ev) {
@@ -728,6 +771,7 @@
       };
       xhr.onload = function () {
         forget();
+        if (xhr.status >= 200 && xhr.status < 300 && sentBytes) note("send", sentBytes, performance.now() - started);
         var body = {};
         try { body = JSON.parse(xhr.responseText || "{}"); } catch (e) {}
         resolve({ status: xhr.status, offset: xhr.getResponseHeader("Upload-Offset"), error: body.error });

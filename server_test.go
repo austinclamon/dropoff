@@ -482,7 +482,7 @@ func TestPagesAndHeaders(t *testing.T) {
 	res := a.do("GET", "/", nil)
 	page := readAll(t, res)
 	for _, want := range []string{"Share files", "Acme Files", "Up to 10 GB and 1,000 files per upload", "Enter the upload password",
-		"Contact Acme Files.", "Acme Files has been notified", `href="https://github.com/austinclamon/dropoff" rel="noopener">Powered by Dropoff</a>`, `data-theme="dark"`, `<option value="7d" selected>7 days</option>`, `<meta name="robots" content="noindex, nofollow">`} {
+		"Contact Acme Files.", "Acme Files has been notified", `href="https://github.com/austinclamon/dropoff" target="_blank" rel="noopener noreferrer">Powered by Dropoff</a>`, `data-theme="dark"`, `<option value="7d" selected>7 days</option>`, `<meta name="robots" content="noindex, nofollow">`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("upload page missing %q", want)
 		}
