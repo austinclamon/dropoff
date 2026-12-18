@@ -55,7 +55,7 @@ Dropoff is one small program and a folder. There's no database to run alongside 
 
 If your compose file has passwords in it, keep it private.
 
-The `latest` image always has the newest version and is rebuilt every week with security fixes. To stay on one version, use its number instead, like `ghcr.io/austinclamon/dropoff:2026.12.0`. Versions are numbered by year and month, then the release that month, so `2026.12.1` is the second release of December 2026. Version images aren't rebuilt, so they don't get those weekly fixes.
+The `latest` image always has the newest release and is rebuilt every week with security fixes. To stay on one version, use its number instead, like `ghcr.io/austinclamon/dropoff:2026.12.0`. Versions are numbered by year and month, then the release that month, so `2026.12.1` is the second release of December 2026. Version images aren't rebuilt, so they don't get those weekly fixes. The `main` image has changes that aren't released yet, for trying them early.
 
 ## Settings
 
