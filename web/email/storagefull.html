@@ -1,6 +1,7 @@
 {{define "storagefull-html"}}{{template "start" .}}
   {{- if .Usage}}
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;font-size:14px;">
+  {{template "gap"}}
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;">
     <tr>
       <td style="font-weight:500;color:#F3F4F6;">{{.Usage}}</td>
       <td align="right" style="color:#FBBF24;font-weight:600;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;">{{.Percent}}</td>

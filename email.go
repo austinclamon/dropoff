@@ -6,6 +6,7 @@ import (
 	"fmt"
 	htmltemplate "html/template"
 	"log/slog"
+	"math"
 	"mime"
 	"mime/multipart"
 	"mime/quotedprintable"
@@ -16,6 +17,8 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	texttemplate "text/template"
@@ -325,15 +328,98 @@ func (s *Server) sendEmail(name, subject string, data map[string]any) {
 		slog.Error("email: rendering", "email", name, "err", err)
 		return
 	}
-	if err := s.mailer.Send(s.cfg.NotifyEmails, subject, html.String(), text.String()); err != nil {
+	if err := s.mailer.Send(s.cfg.NotifyEmails, subject, outlookTextColors(html.String()), text.String()); err != nil {
 		slog.Error("email: sending failed", "email", name, "err", err)
 		return
 	}
 	slog.Info("email sent", "email", name, "to", len(s.cfg.NotifyEmails))
 }
 
+// outlookHead is <head> markup that only classic Outlook for Windows reads,
+// inside a comment every other mail app skips. It goes in through a template
+// func because html/template drops comments. Outlook lays out email with
+// Word: this keeps it from scaling the layout to the display, which leaves
+// thin lines between table rows, and from adding space around tables.
+const outlookHead = "<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>" +
+	"<style>table,td{border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;}</style><![endif]-->"
+
+// Classic Outlook for Windows recolors email in dark mode: dark backgrounds
+// turn light and light text turns dark, which wrecks a dark design. It leaves
+// two things alone: VML shapes (its own drawing format) and text with a Word
+// text fill. So in Outlook only, the templates draw the page and card as VML
+// ({{mso}} holds markup only Outlook reads, {{notMso}}…{{endNotMso}} markup
+// it skips), and outlookTextColors gives each text color a matching fill.
+
+func mso(s string) htmltemplate.HTML {
+	return htmltemplate.HTML("<!--[if gte mso 9]>" + s + "<![endif]-->")
+}
+
+var (
+	colorTag   = regexp.MustCompile(`<(?:p|td|h1|a|span|div)\b[^>]*>`)
+	styleColor = regexp.MustCompile(`style="(?:[^"]*;)?\s*color:\s*#([0-9A-Fa-f]{6})`)
+)
+
+// outlookTextColors adds a class to every tag with an inline text color, and
+// an Outlook-only style that sets a text fill in that color, so dark mode in
+// classic Outlook can't recolor the text. Other mail apps ignore both. Tested
+// in Outlook: a solid fill keeps mid-tone colors but not near-white ones,
+// which Outlook still darkens; a gradient fill keeps near-white text white.
+func outlookTextColors(html string) string {
+	var colors []string
+	html = colorTag.ReplaceAllStringFunc(html, func(tag string) string {
+		m := styleColor.FindStringSubmatch(tag)
+		if m == nil {
+			return tag
+		}
+		hex := strings.ToUpper(m[1])
+		if !slices.Contains(colors, hex) {
+			colors = append(colors, hex)
+		}
+		if strings.Contains(tag, ` class="`) {
+			return strings.Replace(tag, ` class="`, ` class="k`+hex+` `, 1)
+		}
+		i := strings.IndexAny(tag, " >")
+		return tag[:i] + ` class="k` + hex + `"` + tag[i:]
+	})
+	if len(colors) == 0 {
+		return html
+	}
+	var css strings.Builder
+	for _, h := range colors {
+		if isLight(h) {
+			fmt.Fprintf(&css, ".k%s{mso-style-textfill-type:gradient;mso-style-textfill-fill-gradientfill-stoplist:\"0 \\#%s 0 100000\\,100000 \\#%s 0 100000\";color:#000000 !important;}\n", h, h, h)
+			continue
+		}
+		fmt.Fprintf(&css, ".k%s{mso-style-textfill-type:solid;mso-style-textfill-fill-color:#%s;mso-style-textfill-fill-alpha:100.0%%;color:#%s !important;}\n", h, h, h)
+	}
+	return strings.Replace(html, "</head>", "<!--[if gte mso 9]><style>\n"+css.String()+"</style><![endif]-->\n</head>", 1)
+}
+
+// isLight reports whether a hex color like F3F4F6 is near white: relative
+// luminance above 0.6, which puts the email's main text (F3F4F6), D1D5DB, and
+// white on one side, and the grays, the link color, and red on the other.
+func isLight(hex string) bool {
+	v, err := strconv.ParseUint(hex, 16, 32)
+	if err != nil {
+		return false
+	}
+	lin := func(c uint64) float64 {
+		f := float64(c) / 255
+		if f <= 0.04045 {
+			return f / 12.92
+		}
+		return math.Pow((f+0.055)/1.055, 2.4)
+	}
+	return 0.2126*lin(v>>16&255)+0.7152*lin(v>>8&255)+0.0722*lin(v&255) > 0.6
+}
+
 func loadEmailTemplates() (*htmltemplate.Template, *texttemplate.Template, error) {
-	h, err := htmltemplate.ParseFS(webFS, "web/email/*.html")
+	h, err := htmltemplate.New("email").Funcs(htmltemplate.FuncMap{
+		"outlookHead": func() htmltemplate.HTML { return outlookHead },
+		"mso":         mso,
+		"notMso":      func() htmltemplate.HTML { return "<!--[if !mso]><!-->" },
+		"endNotMso":   func() htmltemplate.HTML { return "<!--<![endif]-->" },
+	}).ParseFS(webFS, "web/email/*.html")
 	if err != nil {
 		return nil, nil, err
 	}

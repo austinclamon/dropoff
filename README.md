@@ -14,6 +14,7 @@ It's built for both business and personal use: send work to clients, collect fil
 - Your team gets an email for every upload.
 - Built with security in mind: random links that expire, an optional upload password, bot protection, a malware check, and a report button on every link.
 - Use your own name, color, and logo.
+- Runs anywhere Docker does, and it's in the TrueNAS app catalog.
 
 > Files are not encrypted. Anyone with a link can download the files until it expires, so always run Dropoff over HTTPS.
 
@@ -56,6 +57,10 @@ Dropoff is one small program and a folder. There's no database to run alongside 
 If your compose file has passwords in it, keep it private.
 
 The `latest` image always has the newest release and is rebuilt every week with security fixes. To stay on one version, use its number instead, like `ghcr.io/austinclamon/dropoff:2026.12.0`. Versions are numbered by year and month, then the release that month, so `2026.12.1` is the second release of December 2026. Version images aren't rebuilt, so they don't get those weekly fixes. The `main` image has changes that aren't released yet, for trying them early.
+
+### On TrueNAS
+
+Dropoff is in the TrueNAS Community app catalog. In TrueNAS, go to **Apps**, click **Discover Apps**, search for Dropoff, and click **Install**. Fill in the Base URL, and optionally an upload password. Any other setting below can go under Additional Environment Variables.
 
 ## Settings
 

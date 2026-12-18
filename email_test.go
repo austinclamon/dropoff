@@ -97,3 +97,38 @@ func TestBrandWording(t *testing.T) {
 		}
 	}
 }
+
+func TestOutlookTextColors(t *testing.T) {
+	in := `<html><head></head><body><p style="margin:0;color:#a1a8b3;">Muted</p>` +
+		`<td class="card" style="background-color:#14171D;">No text color</td>` +
+		`<a class="x" href="/" style="color:#F87171">Delete</a><span style="color:#A1A8B3">Again</span></body></html>`
+	out := outlookTextColors(in)
+	for _, want := range []string{
+		`<p class="kA1A8B3" style="margin:0;color:#a1a8b3;">`,
+		`<td class="card" style="background-color:#14171D;">`,
+		`<a class="kF87171 x" href="/"`,
+		`<span class="kA1A8B3" style=`,
+		`<!--[if gte mso 9]><style>`,
+		`.kA1A8B3{mso-style-textfill-type:solid;mso-style-textfill-fill-color:#A1A8B3;`,
+		`.kF87171{mso-style-textfill-type:solid;`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in\n%s", want, out)
+		}
+	}
+	if n := strings.Count(out, ".kA1A8B3{"); n != 1 {
+		t.Errorf("style for #A1A8B3 written %d times, want 1", n)
+	}
+	light := outlookTextColors(`<head></head><p style="color:#F3F4F6">Main</p>`)
+	if !strings.Contains(light, `.kF3F4F6{mso-style-textfill-type:gradient;mso-style-textfill-fill-gradientfill-stoplist:"0 \#F3F4F6 0 100000\,100000 \#F3F4F6 0 100000";`) {
+		t.Errorf("near-white text didn't get a gradient fill:\n%s", light)
+	}
+	for hex, want := range map[string]bool{"F3F4F6": true, "FFFFFF": true, "D1D5DB": true, "73D2F6": false, "A1A8B3": false, "8A919C": false, "F87171": false} {
+		if isLight(hex) != want {
+			t.Errorf("isLight(%s) = %v, want %v", hex, !want, want)
+		}
+	}
+	if got := outlookTextColors("<p>plain</p>"); got != "<p>plain</p>" {
+		t.Errorf("changed an email with no colors: %q", got)
+	}
+}

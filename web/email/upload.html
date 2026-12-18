@@ -1,16 +1,19 @@
 {{define "upload-html"}}{{template "start" .}}
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;font-size:14px;border-collapse:collapse;">
-  {{- range .Rows}}
+  {{template "gap"}}
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;border-collapse:collapse;">
+  {{- range $i, $r := .Rows}}
     <tr>
-      <td style="padding:10px 0;border-top:1px solid #262B35;border-bottom:1px solid #262B35;color:#F3F4F6;word-break:break-all;">{{.Name}}{{if .Extra}} <span style="color:#8A919C;">{{.Extra}}</span>{{end}}</td>
-      <td align="right" style="padding:10px 0 10px 12px;border-top:1px solid #262B35;border-bottom:1px solid #262B35;color:#8A919C;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;white-space:nowrap;">{{.Size}}</td>
+      <td style="padding:10px 0;{{if eq $i 0}}border-top:1px solid #262B35;{{end}}border-bottom:1px solid #262B35;mso-line-height-alt:20px;color:#F3F4F6;word-break:break-all;">{{.Name}}{{if .Extra}} <span style="color:#8A919C;">{{.Extra}}</span>{{end}}</td>
+      <td align="right" style="padding:10px 0 10px 12px;{{if eq $i 0}}border-top:1px solid #262B35;{{end}}border-bottom:1px solid #262B35;mso-line-height-alt:20px;color:#8A919C;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;white-space:nowrap;">{{.Size}}</td>
     </tr>
   {{- end}}
   </table>
 
-  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;"><tr>
-    <td style="border-radius:12px;background:{{.Color}};" bgcolor="{{.Color}}">
-      <a href="{{.URL}}" style="display:inline-block;padding:14px 22px;font-size:15px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:12px;">Open download page</a>
+  {{template "gap"}}
+
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td style="mso-padding-alt:14px 22px;border-radius:12px;background:{{.Color}};" bgcolor="{{.Color}}">
+      <a href="{{.URL}}" style="display:inline-block;padding:14px 22px;mso-padding-alt:0;font-size:15px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:12px;">Open download page</a>
     </td>
   </tr></table>
 
